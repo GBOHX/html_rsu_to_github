@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSS Vitícola CIEPA-Majes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#09132a;--side:#0c1a36;--card:#12233f;--ink:#e6eef8;--mut:#93a7c0;--line:#25405f;--acc:#10b981;--amb:#f5a524;--red:#ef4444;--inp:#0b1830}
+[data-theme=light]{--bg:#e8eef6;--side:#fff;--card:#fff;--ink:#14253a;--mut:#58708a;--line:#d3dde8;--acc:#0b8f67;--amb:#b87400;--red:#d32f2f;--inp:#f3f6fb}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.lg{font-size:17px;margin-bottom:10px}.lg small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+nav button{text-align:left;padding:10px 12px;border:0;border-left:3px solid transparent;border-radius:6px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+nav button.on{background:var(--card);border-left-color:var(--acc);font-weight:600}nav .s{margin-top:auto;color:var(--mut)}
+main{padding:18px 22px;min-width:0}
+header{border-bottom:2px solid var(--acc);padding-bottom:10px;margin-bottom:16px}header b{font-size:18px}header div{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:13px;margin:0 0 6px;color:var(--mut);font-weight:600}
+.tab{display:none}.tab.on{display:block}
+.gi,.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.g4{margin-bottom:16px}.g4 .card{margin:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=number],select{width:100%;padding:8px;margin-top:3px;border:1px solid var(--line);border-radius:6px;background:var(--inp);color:var(--ink);font:inherit}
+input.xl{font-size:26px;font-weight:700;padding:12px}
+.row{display:flex;gap:10px;margin:12px 0 0;flex-wrap:wrap}
+.btn{padding:9px 14px;border:0;border-radius:6px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}.btn.s{background:none;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5}
+.alert{background:var(--red);color:#fff;padding:9px 12px;border-radius:6px;font-weight:600;margin-top:12px}.alert.w{background:var(--amb);color:#1a1200}
+.kv{display:flex;justify-content:space-between;padding:1px 0}.note{color:var(--mut);font-size:12.5px}
+.big{font-size:clamp(30px,4.2vw,48px);font-weight:800;line-height:1.1;color:var(--acc)}.big small{font-size:15px;color:var(--mut);font-weight:500}
+.big.a{color:var(--amb)}.big.r{color:var(--red)}
+.cv{height:300px;position:relative}
+#disp{font:700 28px Consolas,monospace;background:#05130c;color:#7cfc9a;padding:6px 12px;border-radius:6px;text-align:right}
+.bal{display:grid;grid-template-columns:1fr 90px;gap:12px;align-items:end;margin-bottom:12px}
+.tps{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;padding-top:72px;margin-bottom:10px;flex-wrap:wrap}
+.tp{text-align:center;font-size:12px}.tp small{display:block;color:var(--mut)}
+.cup{position:relative;width:62px;height:90px;border:2px solid var(--mut);border-top:none;border-radius:0 0 12px 12px;margin:0 auto 4px}
+.soil{position:absolute;inset:auto 0 0 0;height:60%;background:#6b5238;border-radius:0 0 10px 10px;overflow:hidden}
+.wat{position:absolute;inset:auto 0 0 0;height:0;background:rgba(59,143,217,.75);transition:height .6s}
+.gel{position:absolute;inset:0;z-index:2}
+.pl{position:absolute;left:6px;right:6px;bottom:60%;display:flex;justify-content:space-around;align-items:flex-end;z-index:3}
+.pl i{width:3px;background:#3fa34d;position:relative;border-radius:2px;transition:height .6s}.pl i::after{content:"";position:absolute;top:-3px;left:-5px;width:13px;height:6px;background:#3fa34d;border-radius:50%}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{flex:1;min-width:150px;padding:9px;border:1px solid var(--line);border-radius:8px;text-align:center;cursor:pointer;color:var(--ink)}
+.seg input{position:absolute;opacity:0}.seg label:has(input:checked){background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.sem{display:flex;gap:14px;align-items:center}.lamps{display:flex;flex-direction:column;gap:8px;background:#0003;padding:10px;border-radius:30px}
+.lamp{width:44px;height:44px;border-radius:50%;opacity:.18}.lamp.on{opacity:1;box-shadow:0 0 22px currentColor}
+pre{background:var(--inp);border:1px solid var(--line);padding:12px;overflow:auto;font:12.5px/1.5 Consolas,monospace;white-space:pre-wrap;border-radius:6px}
+.txt p,.txt li{margin:0 0 7px}.txt code{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:900px){.app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;overflow-x:auto}nav .lg{display:none}nav button{white-space:nowrap}nav .s{margin:0}.g2{grid-template-columns:1fr}main{padding:12px}}
+</style></head><body>
+<div class="app">
+<nav><div class="lg"><b>DSS Vitícola</b><small>CIEPA-Majes, UNSA</small></div>
+<button class="on" data-t="lab">Simulador de laboratorio</button><button data-t="fld">Simulador de campo</button><button data-t="agr">Calculadora del agricultor</button><button data-t="est">Estadística y metodología</button><button id="th" class="s">Modo claro / oscuro</button></nav>
+<main>
+<header><b>UNIVERSIDAD NACIONAL DE SAN AGUSTÍN</b>
+<div>FACULTAD DE CIENCIAS NATURALES Y FORMALES</div><div>ESCUELA PROFESIONAL DE QUÍMICA</div>
+<div>ASIGNATURA: QUÍMICA DE LOS ALIMENTOS II. TRABAJO: RESPONSABILIDAD SOCIAL UNIVERSITARIA</div>
+<div style="color:var(--ink);margin:4px 0">“EVALUACIÓN PRELIMINAR DEL USO DE HIDROGELES DE POLIACRILATO DE POTASIO PARA LA REDUCCION DE LA HUELLA HIDRICA EN SUELOS DEL CIEPA–MAJES, AREQUIPA A TRAVÉS DE UN SIMULADOR AVANZADO”</div>
+<div>AUTORES: GARCÍA CJURO, LEXI MILAGROS (20222770); ORTIZ HUANCA, GIOVANNI BLEYMIN (20222768); PLAZO GELDRES, MARIAM ANTHUANET (20220231); PUMA ZAPANA, MADELEYNE LOANA (20192972)</div>
+<div>DOCENTE: DR. JUAN ANDRES LOPA BOLIVAR. AREQUIPA – PERÚ, 2026-B</div></header>
+
+<section class="tab on" id="t-lab">
+<div class="card"><h2>Maceta de laboratorio: 100 g de suelo, vid</h2><div class="gi" id="lab-in"></div>
+<div class="row"><button id="go" class="btn">Iniciar simulación (10 días)</button><button id="rs" class="btn s">Reiniciar</button></div>
+<div id="alert" class="alert" hidden></div></div>
+<div class="g4" id="lab-k"></div>
+<div class="card"><div class="bal"><div><h3>Balanza analítica, capacidad 210 g (repetición 1)</h3><div id="disp">0.0000 g</div></div><select id="unit"></select></div>
+<label>Día visualizado: <b id="vD">–</b><input id="dsl" type="range" min="1" max="10" value="1" disabled></label><div id="vis"></div></div>
+<div class="card"><div class="cv"><canvas id="c1"></canvas></div></div>
+</section>
+
+<section class="tab" id="t-fld">
+<div class="card"><h2>Parámetros de campo</h2><div class="gi" id="fld-in"></div>
+<h3 style="margin-top:14px">Posición de muestreo y humedad (0–20 cm)</h3>
+<div class="seg"><label><input type="radio" name="pos" value="in" checked>Bajo el gotero (In-Line)</label><label><input type="radio" name="pos" value="bt">Entre líneas (Between-Line)</label></div>
+<div id="falert" class="alert" hidden></div></div>
+<div class="g4" id="fld-k"></div>
+<div class="g2"><div class="card"><div class="cv"><canvas id="c2"></canvas></div></div><div class="card"><div class="cv"><canvas id="c3"></canvas></div></div></div>
+<div class="card"><div class="cv"><canvas id="c4"></canvas></div></div>
+<div class="card"><h2>Generador de reporte para el informe</h2><div class="row" style="margin:0 0 10px"><div class="seg" style="flex:1"><label><input type="radio" name="fmt" value="txt" checked>Texto plano</label><label><input type="radio" name="fmt" value="tex">LaTeX</label></div></div>
+<pre id="rpt1"></pre><button class="btn" id="cp1" data-l="Copiar resumen">Copiar resumen</button></div>
+</section>
+
+<section class="tab" id="t-agr">
+<div class="card"><h2>Calculadora del agricultor</h2><div class="gi" id="agr-in"></div><div class="note" style="margin-top:8px">Cálculo para una campaña de 7 meses (210 días) en viñedo maduro, con el peor caso de sal: entre líneas.</div></div>
+<div class="g4" id="agr-k"></div>
+<div class="card"><h2>Semáforo de salud del suelo</h2><div class="sem"><div class="lamps"><div class="lamp" style="background:var(--red);color:var(--red)"></div><div class="lamp" style="background:var(--amb);color:var(--amb)"></div><div class="lamp" style="background:var(--acc);color:var(--acc)"></div></div><div><div class="big" id="semv"></div><div id="semt"></div></div></div></div>
+</section>
+
+<section class="tab" id="t-est">
+<div class="card"><h2>Análisis estadístico (ANOVA y Tukey)</h2><div class="note">Calculado sobre las repeticiones simuladas del simulador de laboratorio (α = 0.05).</div><pre id="rpt">Ejecuta la simulación de laboratorio para generar el análisis.</pre><button id="cp" class="btn" data-l="Copiar al portapapeles">Copiar al portapapeles</button></div>
+<div class="card txt"><h2>Metodología de muestreo (CIEPA-Majes)</h2>
+<p><b>Sistemático:</b> malla de 3 × 3 con 9 puntos de referencia por parcela (A1–A9). <b>Estratificado:</b> dos profundidades, 0–20 cm (máxima actividad radicular y fertirriego) y 20–40 cm (zona de transición donde se acumulan sales lixiviadas). <b>Compuesto:</b> varias submuestras mezcladas por punto y profundidad, con 36 muestras por parcela. <b>Dirigido:</b> posición respecto al goteo.</p>
+<p><b>In-Line</b> es el suelo bajo el emisor, dentro del bulbo húmedo que recibe agua y nutrientes. <b>Between-Line</b> es la calle, donde la capilaridad y la evaporación acumulan sales. Las submuestras se tomaron cada 2 m con barrena de 7 cm y cilindro estabilizador; después se hizo cuarteo, secado al aire y tamizado a 2 mm.</p>
+<table><tr><th>Muestra medida</th><th>CE (mS/cm)</th><th>Clase FAO</th></tr><tr><td>1V20A6 0–20 NL</td><td>1.449</td><td>No salino</td></tr><tr><td>1V20A5 0–20</td><td>1.854</td><td>No salino</td></tr><tr><td>1V20A4 0–20 NL</td><td>3.475</td><td>Ligero</td></tr><tr><td>1V20A4 0–20 B</td><td>8.800</td><td>Alto</td></tr><tr><td>1V20A5 20–40</td><td>19.500</td><td>Muy alto</td></tr><tr><td>1V20A9 0–20 B</td><td>28.000</td><td>Muy alto</td></tr></table>
+<p class="note">NL: cerca de la línea de riego; B: entre líneas. Suelo franco arenoso (80–86 % arena), materia orgánica 0.13–0.20 %, pH 6.96–7.75.</p></div>
+<div class="card txt"><h2>Modelo matemático</h2><ul>
+<li>Laboratorio: <code>W(t) = Wres + (W₀ − Wres)·e^(−k·t)</code>, <code>k = k₀·(VPD/VPD₀)/(1 + 1.4·dosis%)</code>; <code>ETc = Kcb·fc·ET₀·Ks</code>; crecimiento logístico <code>X = K/(1 + ((K − X₀)/X₀)·e^(−r·τ))</code>.</li>
+<li>Campo: <code>ET₀ = 0.8 + 2.2·VPD</code>; <code>ETc = ET₀·Kc(día)·(0.4 + 0.6·fc/fcmax)</code>, con Kc entre 0.2 y 0.85 según fenología (brotación, floración, envero, maduración, post-cosecha, reposo) y <code>LAI</code> logístico con senescencia posterior a la cosecha. En el gráfico de LAI: control = <code>LAI·(1 − 0.08·máx(0, CE − 4))</code>; con hidrogel = <code>LAI·(1 + 0.25·s)·(1 − 0.08·máx(0, CE − 4))</code>.</li>
+<li>Ahorro por hidrogel: <code>s = 0.28·(1 − e^(−dosis/0.15))</code> (≈ 20 % con 0.2 %). La capacidad de retención de la zona de 0–20 cm crece <code>(1 + 1.5·dosis)</code>.</li>
+<li>Sales: balance diario de agua y sal en 0–20 cm, <code>CE = S/θ</code>. In-Line recibe más agua y lava; Between-Line recibe menos y acumula sal. El drenaje arrastra sal a la concentración del suelo.</li>
+<li>Riego de lavado: lámina que devuelve la CE a 3 dS/m cuando supera 4 dS/m. Huella hídrica: <code>HH (L/kg) = m³/ha · 1000 / kg/ha</code>.</li></ul>
+<p class="note">Los valores son supuestos de modelación calibrados con los datos del informe (277 L/kg, 6123.6 m³/ha, 22.1 t/ha); deben presentarse como simulación y validarse en campo.</p></div>
+<div class="card txt"><h2>Acerca del proyecto</h2>
+<p><b>UNIVERSIDAD NACIONAL DE SAN AGUSTÍN</b><br>FACULTAD DE CIENCIAS NATURALES Y FORMALES<br>ESCUELA PROFESIONAL DE QUÍMICA</p>
+<p><b>ASIGNATURA:</b> QUÍMICA DE LOS ALIMENTOS II<br><b>TRABAJO:</b> RESPONSABILIDAD SOCIAL UNIVERSITARIA</p>
+<p>“EVALUACIÓN PRELIMINAR DEL USO DE HIDROGELES DE POLIACRILATO DE POTASIO PARA LA REDUCCION DE LA HUELLA HIDRICA EN SUELOS DEL CIEPA–MAJES, AREQUIPA A TRAVÉS DE UN SIMULADOR AVANZADO”</p>
+<p><b>AUTORES:</b></p><ul><li>GARCÍA CJURO, LEXI MILAGROS (20222770)</li><li>ORTIZ HUANCA, GIOVANNI BLEYMIN (20222768)</li><li>PLAZO GELDRES, MARIAM ANTHUANET (20220231)</li><li>PUMA ZAPANA, MADELEYNE LOANA (20192972)</li></ul>
+<p><b>DOCENTE:</b> DR. JUAN ANDRES LOPA BOLIVAR<br>AREQUIPA – PERÚ, 2026-B</p></div>
+</section>
+</main></div>
+
+<script>
+/* ===== U: utilidades ===== */
+const U=(()=>{const clamp=x=>Math.min(1,Math.max(0,x)),mean=a=>a.reduce((s,x)=>s+x,0)/a.length,
+rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},
+gauss=r=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(6.2832*r()),
+lg=(K,x0,r,t)=>K/(1+(K-x0)/x0*Math.exp(-r*t)),
+sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))},
+f=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d),
+vpd=(T,H)=>.6108*Math.exp(17.27*T/(T+237.3))*(1-H/100);
+return{clamp,mean,rng,gauss,lg,sd,f,vpd}})();
+
+/* ===== M: maceta de laboratorio (lógica original) ===== */
+const M=(()=>{
+const TA=[{id:'T0',d:0,c:'#94a3b8'},{id:'T1',d:.1,c:'#f5a524'},{id:'T2',d:.2,c:'#3b82f6'},{id:'T3',d:.3,c:'#10b981'}],TB=[{id:'B0',d:0,c:'#a78bfa'},{id:'B1',d:.2,c:'#f472b6'}];
+const V0=U.vpd(25,50),K0=.3,BETA=1.4,GEL=10,WILT=6,WOPT=18,AP=5,Hm=60,H0=25,rH=.2,B0=8,Bm=22,rB=.22,DM=.3,Kcb=.7,fcm=.35,PD=.5,LAIm=2.5;
+function pot(p,u,isB,r){
+ const v=U.vpd(p.T,p.H),k=K0*Math.max(v,.05)/V0/(1+BETA*u.d)*(1+.04*U.gauss(r)),vg=1+.05*U.gauss(r),
+ wr=1.2+.02*p.H+u.d*GEL,et0=.4+.7*v,gT=Math.max(0,1-((p.T-25)/15)**2),ec0=.8+.6*u.d,base=110+u.d,rows=[];
+ let W=p.V,inp=p.V,tau=0,fb=0,lai=0,ks=1,et=0;
+ for(let d=1;d<=(isB?10:5);d++){
+  if(d>1){W=wr+Math.max(W-wr,0)*Math.exp(-k);W=Math.max(wr,W-Kcb*Math.min(fcm,1-Math.exp(-.6*lai))*et0*AP*ks)}
+  if(isB&&d>=4&&d%2==0){W+=p.Ir;inp+=p.Ir}
+  ks=U.clamp((W-WILT)/((1-PD)*(WOPT-WILT)));
+  let H=0;
+  if(isB){if(d>1)tau+=ks*gT*vg;H=U.lg(Hm,H0,rH,tau)*(1+(p.noise?.025*U.gauss(r):0));fb=U.lg(Bm,B0,rB,tau);lai=LAIm*fb/Bm}
+  const mass=base+W,dry=fb*DM;et=inp-W;
+  rows.push({d,mass,read:mass+(p.noise?3e-4*U.gauss(r):0),W,et,H,dry,lai,ks,wue:et>0&&dry>0?dry/(et/1000):null,ec:ec0*Math.max(p.V,1)/W});
+ }return rows}
+function run(p,seed){const r=U.rng(seed),by={};
+ [...TA,...TB].forEach(u=>by[u.id]=Array.from({length:p.rep},()=>pot(p,u,u.id[0]=='B',r)));
+ return{p,by,over:Object.values(by).flat(2).filter(x=>x.mass>210)}}
+return{TA,TB,run}})();
+
+/* ===== S: ANOVA y Tukey ===== */
+const S=(()=>{
+const lgam=x=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953];let y=x,t=x+5.5,s=1.000000000190015;t-=(x+.5)*Math.log(t);for(const v of c)s+=v/++y;return -t+Math.log(2.5066282746310005*s/x)};
+const cf=(x,a,b)=>{const e=1e-30,qab=a+b,qap=a+1,qam=a-1;let c=1,d=1-qab*x/qap;if(Math.abs(d)<e)d=e;d=1/d;let h=d;
+ for(let m=1;m<200;m++){const m2=2*m;let aa=m*(b-m)*x/((qam+m2)*(a+m2));d=1+aa*d;if(Math.abs(d)<e)d=e;c=1+aa/c;if(Math.abs(c)<e)c=e;d=1/d;h*=d*c;
+  aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));d=1+aa*d;if(Math.abs(d)<e)d=e;c=1+aa/c;if(Math.abs(c)<e)c=e;d=1/d;const l=d*c;h*=l;if(Math.abs(l-1)<3e-7)break}return h};
+const ib=(x,a,b)=>{if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b};
+const pF=(F,d1,d2)=>ib(d2/(d2+d1*F),d2/2,d1/2),Q={8:4.53,12:4.2,16:4.05,20:3.96};
+function letters(m,h){const o=m.map((_,i)=>i).sort((a,b)=>m[b]-m[a]),L=m.map(()=>''),ab='abcdefg';let c=0,last=-1;
+ for(let i=0;i<o.length;i++){let j=i;while(j+1<o.length&&m[o[i]]-m[o[j+1]]<=h)j++;if(j>last){for(let k=i;k<=j;k++)L[o[k]]+=ab[c];c++;last=j}}return L}
+function anova(g){const ids=Object.keys(g),k=ids.length,n=g[ids[0]].length,m=ids.map(i=>U.mean(g[i])),gm=U.mean(m),
+ ssb=n*m.reduce((s,x)=>s+(x-gm)**2,0),ssw=ids.reduce((s,i,j)=>s+g[i].reduce((a,x)=>a+(x-m[j])**2,0),0),
+ d1=k-1,d2=k*(n-1),msb=ssb/d1,msw=ssw/d2,F=msb/msw,p=msw>0?pF(F,d1,d2):0,
+ L=k==2?(p<.05?(m[0]>m[1]?['a','b']:['b','a']):['a','a']):letters(m,(Q[d2]||3.9)*Math.sqrt(msw/n));
+ return{ids,m,sd:ids.map(i=>U.sd(g[i])),ssb,ssw,d1,d2,msb,msw,F,p,L}}
+function report(sim){const p=sim.p,out=[`ANOVA de una vía (α = 0.05), n = ${p.rep} repeticiones por tratamiento. Datos simulados.`];
+ [['Agua perdida acumulada, día 5 (mL)','et',5,M.TA],['Altura, día 10 (cm)','H',10,M.TB],['Biomasa seca, día 10 (g)','dry',10,M.TB],['WUE, día 10 (g/L)','wue',10,M.TB]].forEach(([t,key,d,T])=>{
+  const g={};T.forEach(u=>g[u.id]=sim.by[u.id].map(r=>r[d-1][key]));const a=anova(g),f=(x,n=4)=>U.f(x,n),pv=a.p<1e-4?'<0.0001':a.p.toFixed(4);
+  out.push('',t,'Fuente        GL        SC        CM         F   p-valor',
+  `Tratamiento ${String(a.d1).padStart(4)} ${f(a.ssb).padStart(9)} ${f(a.msb).padStart(9)} ${f(a.F,2).padStart(9)} ${pv.padStart(9)}`,
+  `Error       ${String(a.d2).padStart(4)} ${f(a.ssw).padStart(9)} ${f(a.msw).padStart(9)}`,
+  (a.ids.length>2?'Tukey HSD: ':'Comparación (F): ')+a.ids.map((i,j)=>`${i} ${f(a.m[j])} ± ${f(a.sd[j])} ${a.L[j]}`).join(' | '),'Letras distintas indican diferencias significativas (p < 0.05).')});
+ return out.join('\n')}
+return{report}})();
+
+/* ===== F: campo (fenología, LAI, sales, In-Line vs Between-Line) ===== */
+const F=(()=>{
+const KC=[[0,.2],[40,.4],[75,.6],[100,.85],[170,.85],[200,.6],[250,.35],[300,.2],[365,.2]],
+ST=[[0,'Brotación'],[40,'Floración'],[80,'Envero'],[120,'Maduración'],[190,'Post-cosecha'],[250,'Reposo']];
+const kc=d=>{const i=KC.findIndex(k=>k[0]>d);if(i<1)return .2;const a=KC[i-1],b=KC[i];return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0])},
+stage=d=>ST.filter(s=>d>=s[0]).pop()[1],
+lai=(d,age)=>(age=='joven'?1.6:3)/(1+Math.exp(-.07*(d-60)))*(d<=190?1:Math.max(.1,1-(d-190)/90)),
+et0=o=>.8+2.2*U.vpd(o.T,o.H),
+etc=(d,o)=>et0(o)*kc(d)*(o.age=='joven'?.8:1)*(.4+.6*(1-Math.exp(-.6*lai(d,o.age)))/.835);
+function run(o){
+ const bt=o.pos=='bt',wi=bt?1.2:1.25,dm=bt?1:.9,cap=24*(1+1.5*o.dose),fl=7,s=.28*(1-Math.exp(-o.dose/.15));
+ let th=cap*.6,Sa=(bt?3.4:2.4)*th,V=0;const ce=[];
+ for(let d=0;d<o.days;d++){
+  const e=etc(d,o),ap=e/.8*(1-s),inp=ap*wi;
+  th+=inp;Sa+=o.ceiw*inp;V+=ap;
+  const D=.12*e+Math.max(0,th-.12*e-cap);Sa-=Sa/th*D;th-=D;
+  th=Math.max(fl,th-e*dm);ce.push(Sa/th)}
+ const cef=ce[ce.length-1];
+ return{ce,V:V*10,s,cef,lw:cef>4?Math.max(0,(Sa-3*th)/((cef+3)/2)/wi*10):0}}
+return{run,kc,stage,lai,etc}})();
+
+/*==UI==*/
+const UI=(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],f=U.f,{TA,TB}=M,ALL=[...TA,...TB],ch={},st={sim:null,day:0,timer:null,seed:1};
+const R=(id,l,mn,mx,s,v,u)=>`<label>${l}: <b id="v-${id}">${v}</b> ${u}<input id="${id}" type="range" min="${mn}" max="${mx}" step="${s}" value="${v}"></label>`,
+N=(id,l,v,mn,s,c='')=>`<label>${l}<input id="${id}" class="${c}" type="number" min="${mn}" step="${s}" value="${v}"></label>`,
+SL=(id,l,o,sel)=>`<label>${l}<select id="${id}">${o.map(([v,t])=>`<option value="${v}"${v==sel?' selected':''}>${t}</option>`).join('')}</select></label>`,
+kv=a=>a.map(([l,v,c])=>`<div class="kv"><span style="color:${c}">${l}</span><b>${v}</b></div>`).join(''),
+card=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`,
+big=(v,u,c='')=>`<div class="big ${c}">${v} <small>${u}</small></div>`,
+css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const P=()=>({T:+$('#temp').value,H:+$('#rh').value,V:+$('#vol').value,Ir:+$('#irr').value,rep:+$('#rep').value,dec:+$('#dec').value,noise:$('#noise').checked});
+const O=()=>({ha:Math.max(.1,+$('#ha').value||1),days:+$('#days').value,age:$('#age').value,T:+$('#fT').value,H:+$('#fH').value,dose:+$('#dose').value,ceiw:Math.max(0,+$('#ceiw').value||0),pos:$('input[name=pos]:checked').value});
+const av=(id,d,k)=>U.mean(st.sim.by[id].map(r=>r[d-1][k]));
+const YLD={joven:12000,maduro:22100};
+function comp(o){const a=F.run({...o,dose:0}),b=F.run(o),Y=YLD[o.age]*Math.min(1,o.days/210),Y1=Y*(1+.25*b.s)*(1-.08*Math.max(0,b.cef-4));
+ return{a,b,Y,Y1,hh0:a.V*1000/Y,hh1:b.V*1000/Y1,sav:a.V-b.V,pct:(a.V-b.V)/a.V*100}}
+
+function mk(){if(typeof Chart=='undefined')return;Object.values(ch).forEach(c=>c.destroy());
+ Chart.defaults.color=css('--mut');Chart.defaults.borderColor=css('--line');const ink=css('--ink');
+ const op=(t,x,y)=>({responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{color:ink,boxWidth:12}},title:{display:true,text:t,color:ink}},scales:{x:{title:{display:!!x,text:x}},y:{title:{display:true,text:y}}}});
+ ch.c1=new Chart($('#c1'),{type:'line',data:{labels:[...Array(10)].map((_,i)=>'Día '+(i+1)),datasets:ALL.map(u=>({label:u.id,data:[],borderColor:u.c,backgroundColor:u.c,tension:.3}))},options:op('Evaporación (T0–T3) y evapotranspiración (B0, B1) acumuladas','','mL')});
+ ch.c2=new Chart($('#c2'),{type:'line',data:{labels:[],datasets:[{label:'Sin hidrogel',data:[],borderColor:css('--amb'),pointRadius:0},{label:'Con hidrogel',data:[],borderColor:css('--acc'),pointRadius:0},{label:'Umbral vid 4 dS/m',data:[],borderColor:css('--red'),borderDash:[6,4],pointRadius:0}]},options:op('Evolución de la CE en 0–20 cm','Día de campaña','CE (dS/m)')});
+ ch.c4=new Chart($('#c4'),{type:'line',data:{labels:[],datasets:[{label:'Control',data:[],borderColor:css('--amb'),pointRadius:0},{label:'Con hidrogel',data:[],borderColor:css('--acc'),pointRadius:0}]},options:op('Evolución del Índice de Área Foliar (LAI)','Día de campaña','LAI (m²/m²)')});
+ ch.c3=new Chart($('#c3'),{type:'bar',data:{labels:['Sin hidrogel','Con hidrogel'],datasets:[{label:'Huella hídrica (L/kg)',data:[0,0],backgroundColor:[css('--amb'),css('--acc')]}]},options:{...op('Huella hídrica azul','','L/kg'),plugins:{legend:{display:false},title:{display:true,text:'Huella hídrica',color:ink}}}})}
+
+function lab(){
+ const s=st.sim,ok=s&&!s.over.length&&st.day>0,p=s?s.p:P(),d=st.day,al=$('#alert');
+ if(s&&s.over.length){const o=s.over.reduce((m,x)=>x.mass>m.mass?x:m);al.hidden=false;al.textContent=`Sobrecarga: una maceta pesa ${o.mass.toFixed(4)} g (día ${o.d}) y la balanza admite 210 g. Reduce el agua o el riego.`;clearInterval(st.timer);st.timer=null}else al.hidden=true;
+ const cur=id=>s.by[id][0][Math.min(d,s.by[id][0].length)-1];
+ $('#disp').textContent=s&&s.over.length?'OVERLOAD':f(ok?cur($('#unit').value).read:0,p.dec)+' g';
+ ALL.forEach(u=>{const r=ok?cur(u.id):null,el=$('#tp-'+u.id),B=u.id[0]=='B';
+  el.querySelector('.wat').style.height=(r?Math.min(1,r.W/Math.max(p.V,1))*100:0)+'%';
+  el.querySelector('.pl').innerHTML=r&&B?[1,.8,.62].map(k=>`<i style="height:${Math.max(3,r.H*1.1*k)}px"></i>`).join(''):'';
+  el.querySelector('.st').textContent=r?f(r.W,1)+' mL'+(B?', '+f(r.H,1)+' cm':''):'–'});
+ const A=Math.min(d,5),T=TA.map(u=>ok?av(u.id,A,'et'):null);
+ $('#lab-k').innerHTML=card('Agua retenida, día '+A+' (mL)',kv(TA.map(u=>[u.id,ok?f(av(u.id,A,'W'))+' mL':'–',u.c])))+card('Reducción de pérdida vs T0',kv(TA.slice(1).map((u,i)=>[u.id,ok&&T[0]>0?f((T[0]-T[i+1])/T[0]*100,1)+' %':'–',u.c])))+
+  card('Altura promedio (cm)',kv(TB.map(u=>[u.id,ok?f(av(u.id,d,'H'))+' cm':'–',u.c])))+card('Biomasa seca (g) y LAI',kv(TB.map(u=>[u.id,ok?f(av(u.id,d,'dry'),3)+' g, LAI '+f(av(u.id,d,'lai')):'–',u.c])));
+ if(ch.c1){ALL.forEach((u,i)=>{const N_=Math.min(d,u.id[0]=='T'?5:10);ch.c1.data.datasets[i].data=ok?[...Array(N_)].map((_,j)=>+av(u.id,j+1,'et').toFixed(3)):[]});ch.c1.update()}
+ $('#rpt').textContent=s&&!s.over.length?S.report(s):'Ejecuta la simulación de laboratorio para generar el análisis.';
+ $('#vD').textContent=ok?d:'–';$('#dsl').value=d||1;$('#dsl').disabled=!ok||!!st.timer;$('#go').disabled=!!st.timer}
+
+function fld(){
+ const o=O(),c=comp(o),dv=Math.min(+$('#dview').value,o.days),d=dv-1,ce=c.b.ce[d],ep=F.etc(d,o);
+ $('#dview').max=o.days;$('#v-dview').textContent=dv;
+ $('#fld-k').innerHTML=card('Etapa fenológica (día '+dv+')',`<div class="big a" style="font-size:28px">${F.stage(d)}</div>`)+card('Índice de área foliar (LAI)',big(f(F.lai(d,o.age)),'m²/m²'))+card('Evapotranspiración (ETc)',big(f(ep),'mm/día'))+card('CE del suelo, '+(o.pos=='in'?'In-Line':'Between-Line'),big(f(ce),'dS/m',ce>4?'r':ce>3?'a':''));
+ const al=$('#falert');al.hidden=c.b.cef<=4;al.textContent=`CE final ${f(c.b.cef)} dS/m supera el umbral de 4 dS/m: programa un riego de lavado de ${f(c.b.lw,0)} m³/ha (${f(c.b.lw*o.ha,0)} m³ en ${o.ha} ha).`;
+ if(ch.c2){const L=[...Array(o.days)].map((_,i)=>i+1);ch.c2.data.labels=L;ch.c2.data.datasets[0].data=c.a.ce;ch.c2.data.datasets[1].data=c.b.ce;ch.c2.data.datasets[2].data=L.map(()=>4);ch.c2.update();
+  ch.c3.data.labels=[`Sin hidrogel (${f(c.a.V*o.ha,0)} m³ en ${o.ha} ha)`,`Con hidrogel (${f(c.b.V*o.ha,0)} m³ en ${o.ha} ha)`];ch.c3.data.datasets[0].data=[+f(c.hh0,1),+f(c.hh1,1)];ch.c3.update();
+  const sf=v=>1-.08*Math.max(0,v-4);ch.c4.data.labels=L;ch.c4.data.datasets[0].data=c.a.ce.map((v,i)=>+(F.lai(i,o.age)*sf(v)).toFixed(3));
+  ch.c4.data.datasets[1].data=c.b.ce.map((v,i)=>+(F.lai(i,o.age)*(1+.25*c.b.s)*sf(v)).toFixed(3));ch.c4.update()}
+ st.rep=report(o,c);$('#rpt1').textContent=st.rep}
+
+function report(o,c){const tx=$('input[name=fmt]:checked').value=='tex',u=tx?{p:'\\%',m:'m$^3$',h:'$\\mathrm{L\\,kg^{-1}}$',d:'$\\mathrm{dS\\,m^{-1}}$'}:{p:'%',m:'m³',h:'L/kg',d:'dS/m'},
+ pos=o.pos=='in'?'bajo el gotero (In-Line)':'entre líneas (Between-Line)',
+ t1=`La simulación para un fundo de ${o.ha} hectáreas en el CIEPA-Majes (viñedo ${o.age}, ${o.days} días, posición ${pos}), utilizando una dosis de hidrogel de ${o.dose}${u.p}, demuestra una reducción de la huella hídrica de ${f(c.hh0-c.hh1,1)} ${u.h} (de ${f(c.hh0,1)} a ${f(c.hh1,1)} ${u.h}), generando un ahorro del ${f(c.pct,1)}${u.p} de agua (${f(c.sav*o.ha,0)} ${u.m}). `,
+ t2=c.b.cef>4?`Sin embargo, se proyecta un incremento de la CE a ${f(c.b.cef)} ${u.d}, requiriendo un riego de lavado de ${f(c.b.lw*o.ha,0)} ${u.m}.`:`La CE proyectada (${f(c.b.cef)} ${u.d}) se mantiene por debajo del umbral de 4 ${u.d} para la vid.`;
+ return t1+t2}
+
+function agr(){
+ const g=id=>Math.max(0,+$('#'+id).value||0),o={ha:g('aha')||1,days:210,age:'maduro',pos:'bt',T:g('aT'),H:g('aH'),dose:g('aD'),ceiw:.5},c=comp(o),pr=g('apr'),
+ sav=(c.a.V-c.b.V)*o.ha,cls=c.b.cef>4?'r':c.b.cef>3?'a':'';
+ $('#agr-k').innerHTML=card('Agua necesaria SIN hidrogel',big(f(c.a.V*o.ha,0),'m³/temporada'))+card('Agua necesaria CON hidrogel',big(f(c.b.V*o.ha,0),'m³/temporada'))+
+  card('¡AHORRO DE AGUA!',big(f(c.pct,1)+' %','')+`<div>Ahorro de ${f(sav*1000,0).replace(/\B(?=(\d{3})+(?!\d))/g,' ')} litros</div>`)+card('¡AHORRO ECONÓMICO!',big('S/ '+f(sav*pr,2),'al año','a'));
+ const lv=c.b.cef>4?2:c.b.cef>3?1:0;$$('.lamp').forEach((l,i)=>l.classList.toggle('on',i==2-lv));
+ $('#semv').className='big '+cls;$('#semv').textContent=f(c.b.cef)+' dS/m';
+ $('#semt').textContent=lv==0?'Suelo sano. La sal está bajo control con este ahorro de agua.':lv==1?'Atención. La sal se acerca al límite de la vid (4 dS/m). Aplica un riego de lavado preventivo.':`Peligro de salinización. Aplica un riego de lavado de unos ${f(c.b.lw*o.ha,0)} m³ o reduce la dosis de hidrogel.`}
+
+function all(){lab();fld();agr()}
+function cp(t,b){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()});b.textContent='¡Copiado!';setTimeout(()=>b.textContent=b.dataset.l,1500)}
+
+function init(){
+ $('#lab-in').innerHTML=R('temp','Temperatura',15,35,.5,25,'°C')+R('rh','Humedad relativa',20,90,1,55,'%')+N('vol','Agua del día 1 (mL)',30,0,1)+N('irr','Riego de mantenimiento (mL)',5,0,1)+SL('rep','Repeticiones',[3,4,5,6].map(x=>[x,x]),4)+SL('dec','Precisión de la balanza',[[4,'0.0001 g'],[3,'0.001 g'],[2,'0.01 g']],4)+`<label><input id="noise" type="checkbox" checked> Ruido de medición</label>`;
+ $('#fld-in').innerHTML=N('ha','Hectáreas del fundo',5,.1,.5)+R('days','Duración de la simulación',1,365,1,210,'días')+SL('age','Edad del viñedo',[['joven','Joven (1–3 años)'],['maduro','Maduro (más de 5 años)']],'maduro')+R('fT','Temperatura',15,35,.5,25,'°C')+R('fH','Humedad relativa',20,90,1,55,'%')+R('dose','Dosis de hidrogel',0,.5,.05,.2,'%')+N('ceiw','CE del agua de riego (dS/m)',.5,0,.1)+R('dview','Día visualizado (fenología y LAI)',1,365,1,100,'');
+ $('#agr-in').innerHTML=N('aha','Hectáreas del fundo',5,.1,.5,'xl')+N('aT','Temperatura promedio (°C)',25,10,.5,'xl')+N('aH','Humedad relativa (%)',55,10,1,'xl')+N('apr','Precio del m³ de agua (S/)',.25,0,.05,'xl')+N('aD','Dosis de hidrogel (%)',.2,0,.05,'xl');
+ $('#unit').innerHTML=ALL.map(u=>`<option>${u.id}</option>`).join('');
+ $('#vis').innerHTML=[['A','retención hídrica (5 días)',TA],['B','crecimiento de la vid (10 días)',TB]].map(([e,t,T])=>`<h3>Experimento ${e}: ${t}</h3><div class="tps">`+T.map(u=>{const z=Math.round(19-34*u.d);return`<div class="tp" id="tp-${u.id}"><div class="cup"><div class="soil">${u.d?`<i class="gel" style="background:radial-gradient(circle,#dff4ff 1.6px,transparent 2.6px) 0 0/${z}px ${z}px"></i>`:''}<div class="wat"></div></div><div class="pl"></div></div><b style="color:${u.c}">${u.id}</b> (${u.d*100} %)<small class="st">–</small></div>`}).join('')+'</div>').join('');
+ const LI=['temp','rh','vol','irr','rep','dec','noise'];
+ const on=e=>{const id=e.target.id,v=$('#v-'+id);if(v)v.textContent=e.target.value;if(id=='dsl')st.day=+e.target.value;if(st.sim&&LI.includes(id))st.sim=M.run(P(),st.seed);all()};
+ document.addEventListener('input',on);document.addEventListener('change',e=>{if(e.target.type=='radio'||e.target.id=='unit')on(e)});
+ $('#go').onclick=()=>{if(st.timer)return;st.seed=Date.now()%1e9;st.sim=M.run(P(),st.seed);st.day=st.sim.over.length?0:1;
+  if(!st.sim.over.length)st.timer=setInterval(()=>{st.day++;if(st.day>=10){clearInterval(st.timer);st.timer=null}all()},800);all()};
+ $('#rs').onclick=()=>{clearInterval(st.timer);st.timer=null;st.sim=null;st.day=0;all()};
+ $('#th').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme=='light'?'dark':'light';mk();all()};
+ $('#cp').onclick=e=>cp($('#rpt').textContent,e.target);$('#cp1').onclick=e=>cp(st.rep,e.target);
+ $$('nav button[data-t]').forEach(b=>b.onclick=()=>{$$('nav button,.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#t-'+b.dataset.t).classList.add('on');Object.values(ch).forEach(c=>c.resize())});
+ mk();all()}
+return{init}})();
+UI.init();
+</script></body></html>
